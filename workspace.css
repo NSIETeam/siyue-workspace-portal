@@ -1,0 +1,93 @@
+:root{
+  --bg:#fffdfa; --card:#ffffff;
+  --line:#efe0ce; --line-2:#f6eadc; --line-strong:#e4d2be;
+  --ink:#2a1b0e; --ink-2:#5c4632; --ink-3:#7e6853; --ink-4:#a08a75;
+  --brand:#b8430a; --brand-d:#8a3908; --primary:#f97316; --soft:#fff7ed; --soft-2:#ffedd5;
+  --radius:6px;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{-webkit-text-size-adjust:100%}
+body{
+  font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+  background:var(--bg);color:var(--ink);font-size:13.5px;line-height:1.65;
+  -webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale;
+  font-variant-numeric:tabular-nums;min-height:100vh;display:flex;flex-direction:column;
+}
+a{color:inherit;text-decoration:none}
+button,input{font:inherit}
+
+/* ---------- 顶栏 ---------- */
+.topbar{
+  height:52px;flex:none;display:flex;align-items:center;gap:10px;padding:0 28px;
+  background:var(--card);border-bottom:1px solid var(--line);
+}
+.logo{display:flex;align-items:center;gap:8px;font-size:13.5px;font-weight:600;letter-spacing:.2px}
+.logo svg{width:19px;height:19px;color:var(--ink-3);display:block}
+.top-sep{width:1px;height:14px;background:var(--line);margin:0 2px}
+.top-dim{font-size:12.5px;color:var(--ink-3)}
+.top-right{margin-left:auto;display:flex;align-items:center;gap:14px}
+.acct{
+  max-width:12rem;padding:3px 12px;cursor:pointer;
+  color:var(--ink-2);background:var(--card);border:1px solid var(--line);border-radius:20px;
+  overflow:hidden;white-space:nowrap;text-overflow:ellipsis;
+}
+.acct:hover{border-color:var(--line-strong);background:var(--soft)}
+:focus-visible{outline:2px solid var(--brand);outline-offset:3px}
+
+dialog{
+  width:min(24rem,calc(100% - 32px));margin:auto;padding:22px;border:1px solid var(--line-strong);
+  border-radius:var(--radius);background:var(--card);color:var(--ink);
+}
+dialog::backdrop{background:rgb(42 27 14 / 40%)}
+dialog h2{font-size:17px;margin-bottom:16px}
+dialog label{display:block;margin:8px 0 4px}
+dialog input{width:100%;padding:8px;border:1px solid var(--line-strong);border-radius:4px;color:inherit}
+.form-status{min-height:1.6em;margin-top:8px;color:var(--brand-d)}
+.dialog-actions{display:flex;justify-content:flex-end;gap:8px;margin-top:12px}
+.dialog-actions button{
+  padding:5px 12px;border-radius:4px;border:1px solid var(--line-strong);
+  color:var(--ink);background:var(--card);cursor:pointer;
+}
+.dialog-actions .primary{color:#fff;background:var(--brand);border-color:var(--brand)}
+.dialog-actions button:disabled{opacity:.65;cursor:wait}
+
+/* ---------- 主区 ---------- */
+.wrap{width:100%;max-width:920px;margin:0 auto;padding:52px 28px 40px}
+.head{margin-bottom:30px}
+.head h1{font-size:23px;font-weight:600;letter-spacing:-.01em;margin-bottom:6px}
+.head p{font-size:13px;color:var(--ink-3)}
+
+/* ---------- 卡片 ---------- */
+.grid{display:grid;grid-template-columns:repeat(2,1fr);gap:14px}
+.card{
+  position:relative;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:10px;
+  background:var(--card);border:1px solid var(--line);border-radius:var(--radius);
+  min-height:142px;padding:20px;transition:border-color .14s,background .14s;
+}
+.card:hover{border-color:var(--line-strong);background:#fffdf8}
+.card .ic{color:var(--brand)}
+.card .ic svg{width:40px;height:40px;display:block}
+.card h2{font-size:15px;font-weight:600}
+.card.soon{background:#fffdfa;border-style:dashed}
+.card.soon .ic,.card.soon h2{color:var(--ink-3)}
+.status-dot{
+  position:absolute;top:14px;right:14px;width:9px;height:9px;border-radius:50%;
+  background:#a48e7b;
+}
+.status-dot[data-status="online"]{background:#21834b}
+.status-dot[data-status="busy"]{background:#c1840b}
+.status-dot[data-status="unavailable"]{background:#c9433e}
+
+@media (max-width:720px){
+  .topbar{padding:0 16px}
+  .top-sep,.top-dim{display:none}
+  .wrap{padding:32px 16px 28px}
+  .head h1{font-size:20px}
+  .grid{gap:10px}
+  .card{min-height:116px;padding:16px 8px}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+
+.module-empty { max-width: 34rem; }
+.module-empty p { color: var(--ink-3); margin-bottom: 22px; }
+.module-empty .return { color: var(--brand); font-weight: 600; }

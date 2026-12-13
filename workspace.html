@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#fffdfa">
+<meta name="color-scheme" content="light">
+<title>思跃工作台</title>
+<meta name="description" content="教研室、学情诊断、错题打印与刷题入口。">
+<link rel="icon" type="image/svg+xml" href="/miniapp/workbench-next/assets/favicon.svg">
+<link rel="stylesheet" href="/workspace.css?v=20261212-annotations">
+</head>
+<body>
+
+<header class="topbar">
+  <div class="logo">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <path d="M4 5.5A1.5 1.5 0 0 1 5.5 4H10v16H5.5A1.5 1.5 0 0 1 4 18.5v-13Z"/>
+      <path d="M20 5.5A1.5 1.5 0 0 0 18.5 4H14v16h4.5a1.5 1.5 0 0 0 1.5-1.5v-13Z"/>
+    </svg>
+    思跃工作台
+  </div>
+  <div class="top-right">
+    <button class="acct" type="button" aria-haspopup="dialog" aria-controls="account-dialog">登录</button>
+  </div>
+</header>
+
+<main class="wrap" aria-label="全部应用">
+  <div class="grid">
+    <a class="card" href="/miniapp/workbench-next/">
+      <span class="status-dot" data-module="teaching" data-status="unknown" aria-label="状态未知" title="状态未知" role="img"></span>
+      <div class="ic"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 6.5a2 2 0 0 0-2-2H4v14h5.5A2.5 2.5 0 0 1 12 21Z"/><path d="M12 6.5a2 2 0 0 1 2-2h6v14h-5.5A2.5 2.5 0 0 0 12 21"/></svg></div>
+      <h2>教研室</h2>
+    </a>
+
+    <a class="card" href="/diagnostics/">
+      <span class="status-dot" data-module="diagnostics" data-status="unknown" aria-label="状态未知" title="状态未知" role="img"></span>
+      <div class="ic"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19V6"/><path d="M4 19h16"/><path d="M7 15l3.2-4.3 2.6 2.4L18 7"/></svg></div>
+      <h2>学情诊断</h2>
+    </a>
+
+    <a class="card" href="/miniapp/workbench/#home">
+      <span class="status-dot" data-module="printing" data-status="unknown" aria-label="状态未知" title="状态未知" role="img"></span>
+      <div class="ic"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M7 9V4h10v5"/><rect x="4" y="9" width="16" height="7" rx="1.5"/><path d="M7 16h10v4H7z"/></svg></div>
+      <h2>错题打印</h2>
+    </a>
+
+    <a class="card soon" href="/practice/">
+      <span class="status-dot" data-module="practice" data-status="unavailable" aria-label="尚未开放" title="尚未开放" role="img"></span>
+      <div class="ic"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h10M4 12h7M4 18h5"/><path d="M15 18.5 20 13l-1.6-1.6-3.4 3.4V18.5z"/></svg></div>
+      <h2>刷题</h2>
+    </a>
+  </div>
+</main>
+
+<dialog id="account-dialog" aria-labelledby="account-title">
+  <form id="sign-in" method="post">
+    <h2 id="account-title">登录思跃工作台</h2>
+    <label for="account">账号</label>
+    <input id="account" name="account" autocomplete="username" required>
+    <label for="password">密码</label>
+    <input id="password" name="password" type="password" autocomplete="current-password" required>
+    <p class="form-status" role="alert"></p>
+    <div class="dialog-actions">
+      <button type="button" data-close>取消</button>
+      <button class="primary" type="submit">登录</button>
+    </div>
+  </form>
+  <div id="signed-in" hidden>
+    <h2 id="signed-in-title">思跃工作台账号</h2>
+    <p class="account-name"></p>
+    <p id="logout-status" role="alert"></p>
+    <div class="dialog-actions">
+      <button type="button" id="sign-out">退出登录</button>
+      <button class="primary" type="button" data-close>关闭</button>
+    </div>
+  </div>
+</dialog>
+
+<script type="module" src="/miniapp/shared/workspace-nav.mjs?v=20261212-v1"></script>
+<script type="module">
+  import {browserSessionHeaders, currentBrowserToken, restoreBrowserSession, updateBrowserSession,
+    logoutBrowserSession, watchBrowserSession} from '/miniapp/shared/client.mjs';
+  let profile = null;
+  let profileToken = '';
+  async function refreshAccount() {
+    const token = await restoreBrowserSession();
+    if (!token) { profile = null; profileToken = ''; showAccount(); return; }
+    if (profileToken !== token) { profile = null; profileToken = ''; }
+    try {
+      const response = await fetch('/miniapp/api/me', {credentials:'same-origin', cache:'no-store',
+        headers:{Authorization:'Bearer ' + token}});
+      const data = response.ok ? await response.json() : null;
+      if (currentBrowserToken() !== token) return;
+      profile = data; profileToken = data ? token : '';
+    } catch { /* 离线时显示通用登录状态。 */ }
+    showAccount();
+  }
+  const accountButton = document.querySelector('.acct');
+  const dialog = document.querySelector('#account-dialog');
+  const signIn = document.querySelector('#sign-in');
+  const signedIn = document.querySelector('#signed-in');
+  const formStatus = document.querySelector('.form-status');
+  const submit = signIn.querySelector('[type="submit"]');
+  const signOut = document.querySelector('#sign-out');
+
+  function showAccount() {
+    const active = !!currentBrowserToken();
+    const name = profileToken === currentBrowserToken() && profile?.name || '已登录';
+    accountButton.textContent = active ? name : '登录';
+    signedIn.querySelector('.account-name').textContent = name;
+    signIn.hidden = active;
+    signedIn.hidden = !active;
+    dialog.setAttribute('aria-labelledby', active ? 'signed-in-title' : 'account-title');
+  }
+
+  showAccount();
+  void refreshAccount();
+  addEventListener('siyue:session-change', showAccount);
+  watchBrowserSession(() => { profile = null; profileToken = ''; void refreshAccount(); });
+  accountButton.addEventListener('click', () => {
+    showAccount();
+    void refreshAccount();
+    document.querySelector('#logout-status').textContent = '';
+    formStatus.textContent = '';
+    dialog.showModal();
+  });
+  for (const button of dialog.querySelectorAll('[data-close]')) {
+    button.addEventListener('click', () => dialog.close());
+  }
+  dialog.addEventListener('close', () => { signIn.elements.password.value = ''; });
+  signIn.addEventListener('submit', async event => {
+    event.preventDefault();
+    if (submit.disabled) return;
+    submit.disabled = true;
+    submit.textContent = '登录中…';
+    formStatus.textContent = '';
+    try {
+      const response = await fetch('/miniapp/api/auth/password', {method:'POST', credentials:'same-origin', cache:'no-store',
+        headers:{...browserSessionHeaders, 'Content-Type':'application/json'},
+        body:JSON.stringify({account:signIn.elements.account.value.trim(), password:signIn.elements.password.value})});
+      const data = await response.json().catch(() => null);
+      if (!response.ok || !data?.token) throw new Error(data?.message || data?.error || '账号或密码不正确');
+      profile = data.user || null; profileToken = data.token;
+      updateBrowserSession(data.token);
+      signIn.reset();
+      showAccount();
+      dialog.close();
+    } catch (error) {
+      formStatus.textContent = error.message || '暂时无法登录，请稍后再试。';
+    } finally {
+      submit.disabled = false;
+      submit.textContent = '登录';
+    }
+  });
+  signOut.addEventListener('click', async () => {
+    signOut.disabled = true;
+    try {
+      await logoutBrowserSession();
+      profile = null; profileToken = '';
+      showAccount();
+      dialog.close();
+    } catch {
+      document.querySelector('#logout-status').textContent = '未能退出登录，请重试。';
+    } finally { signOut.disabled = false; }
+  });
+
+  const statusLabels = { online: '运行正常', busy: '可用，服务器压力较大', unavailable: '暂不可用' };
+  async function updateStatus() {
+    const snapshot = await fetch('/workspace-status.json')
+      .then(response => response.ok ? response.json() : null)
+      .catch(() => null);
+    const fresh = snapshot && Math.abs(Date.now() - snapshot.updatedAt * 1000) <= 180000;
+    for (const dot of document.querySelectorAll('.status-dot:not([data-module="practice"])')) {
+      const status = fresh ? snapshot.modules?.[dot.dataset.module] : null;
+      const known = Object.hasOwn(statusLabels, status);
+      const label = known ? statusLabels[status] : '状态未知';
+      dot.dataset.status = known ? status : 'unknown';
+      dot.setAttribute('aria-label', label);
+      dot.title = label;
+    }
+  }
+  updateStatus();
+  setInterval(() => { if (!document.hidden) updateStatus(); }, 60000);
+
+  if (new URLSearchParams(location.search).get('annotate') === '1') {
+    const annotationScript = document.createElement('script');
+    annotationScript.src = '/miniapp/workbench-next/js/annotate.js?v=6b1a8454';
+    document.body.append(annotationScript);
+  }
+</script>
+</body>
+</html>
